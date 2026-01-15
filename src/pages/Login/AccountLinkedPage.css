@@ -1,0 +1,29 @@
+.account-linked-page {
+    text-align: center;
+    padding-top: var(--spacing-xl);
+}
+
+.account-linked-title {
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.account-linked-icon {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto var(--spacing-2xl);
+}
+
+.account-linked-description {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--spacing-xl);
+}
+
+.account-linked-description .highlight {
+    color: var(--color-primary);
+    font-weight: 500;
+}

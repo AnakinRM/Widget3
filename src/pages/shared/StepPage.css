@@ -1,0 +1,126 @@
+.step-page {
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.step-header {
+    position: sticky;
+    top: 0;
+    background-color: var(--color-white);
+    padding: var(--spacing-lg) var(--spacing-xl);
+    border-bottom: 1px solid var(--color-border);
+    z-index: 10;
+}
+
+.step-title {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    text-align: center;
+}
+
+.step-content {
+    padding: var(--spacing-xl);
+}
+
+.step-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.step-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-title {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.form-grid {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.field-label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-primary);
+}
+
+.field-label .required {
+    color: var(--color-error);
+    margin-left: 2px;
+}
+
+.field-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    margin-top: -2px;
+}
+
+/* Phone Input Group */
+.phone-input-group {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.phone-country-code {
+    width: 100px;
+    flex-shrink: 0;
+}
+
+.phone-number {
+    flex: 1;
+}
+
+/* Info Table */
+.info-table {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--spacing-md) var(--spacing-xl);
+}
+
+.info-table-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+}
+
+.info-table-value {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+/* Step Footer */
+.step-footer {
+    position: sticky;
+    bottom: 0;
+    background-color: var(--color-white);
+    padding: var(--spacing-lg) var(--spacing-xl);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
+}

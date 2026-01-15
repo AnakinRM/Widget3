@@ -1,0 +1,84 @@
+.business-info-page .notice-box {
+    margin-bottom: var(--spacing-xl);
+}
+
+.business-info-page .form-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.business-info-page .section-header {
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-lg);
+}
+
+.business-info-page .field-row {
+    margin-bottom: var(--spacing-lg);
+}
+
+.business-info-page .field-row:last-child {
+    margin-bottom: 0;
+}
+
+.numbered-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-lg);
+}
+
+.numbered-field:last-child {
+    margin-bottom: 0;
+}
+
+.numbered-label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-primary);
+}
+
+.field-number {
+    flex-shrink: 0;
+}
+
+.field-description {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    margin-top: 2px;
+    margin-bottom: var(--spacing-sm);
+}
+
+/* Contact Info Grid */
+.contact-grid {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: var(--spacing-md) var(--spacing-lg);
+    align-items: center;
+}
+
+.contact-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+.phone-input-group {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.phone-input-group .phone-country-code {
+    max-width: 100px;
+}
+
+.phone-input-group .phone-number {
+    flex: 1;
+}
+
+/* Others Input */
+.others-input {
+    margin-top: var(--spacing-sm);
+}

@@ -1,0 +1,41 @@
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+}
+
+/* Status Variants */
+.badge-not-started {
+    background-color: #F3F4F6;
+    color: #6B7280;
+}
+
+.badge-in-progress {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.badge-submitted {
+    background-color: #D1FAE5;
+    color: #059669;
+}
+
+.badge-action-required {
+    background-color: #FEF3C7;
+    color: #D97706;
+}
+
+.badge-completed {
+    background-color: #D1FAE5;
+    color: #059669;
+}
+
+.badge-verified {
+    background-color: #D1FAE5;
+    color: #059669;
+}
