@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { ReviewProvider } from './context/ReviewContext'
+import DevNavigator from './components/DevNavigator/DevNavigator'
 
 // Login Pages
 import WelcomePage from './pages/Login/WelcomePage'
@@ -14,29 +16,36 @@ import DocumentUploadPage from './pages/Step4/DocumentUploadPage'
 
 // Completion
 import SuccessPage from './pages/Completion/SuccessPage'
+import VerificationPassedPage from './pages/Completion/VerificationPassedPage'
+import VerificationFailedPage from './pages/Completion/VerificationFailedPage'
 
 function App() {
     return (
         <BrowserRouter>
-            <Routes>
-                {/* Login Flow */}
-                <Route path="/" element={<WelcomePage />} />
-                <Route path="/login" element={<EmailLoginPage />} />
-                <Route path="/verify-email" element={<EmailVerifyPage />} />
-                <Route path="/account-linked" element={<AccountLinkedPage />} />
+            <ReviewProvider>
+                <Routes>
+                    {/* Login Flow */}
+                    <Route path="/" element={<WelcomePage />} />
+                    <Route path="/login" element={<EmailLoginPage />} />
+                    <Route path="/verify-email" element={<EmailVerifyPage />} />
+                    <Route path="/account-linked" element={<AccountLinkedPage />} />
 
-                {/* KYB Steps */}
-                <Route path="/step1" element={<BusinessInfoPage />} />
-                <Route path="/step2" element={<UBODetailsPage />} />
-                <Route path="/step3" element={<IdentityVerificationPage />} />
-                <Route path="/step4" element={<DocumentUploadPage />} />
+                    {/* KYB Steps */}
+                    <Route path="/step1" element={<BusinessInfoPage />} />
+                    <Route path="/step2" element={<UBODetailsPage />} />
+                    <Route path="/step3" element={<IdentityVerificationPage />} />
+                    <Route path="/step4" element={<DocumentUploadPage />} />
 
-                {/* Completion */}
-                <Route path="/success" element={<SuccessPage />} />
+                    {/* Completion */}
+                    <Route path="/success" element={<SuccessPage />} />
+                    <Route path="/verification-passed" element={<VerificationPassedPage />} />
+                    <Route path="/verification-failed" element={<VerificationFailedPage />} />
 
-                {/* Fallback */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                    {/* Fallback */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+                <DevNavigator />
+            </ReviewProvider>
         </BrowserRouter>
     )
 }

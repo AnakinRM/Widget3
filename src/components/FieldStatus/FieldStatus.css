@@ -1,0 +1,66 @@
+.field-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+.field-status.needs-review {
+    background-color: #FEF3C7;
+    color: #D97706;
+}
+
+.field-status.rejected {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.field-status.modified {
+    background-color: #D1FAE5;
+    color: #059669;
+}
+
+.field-status-icon {
+    width: 12px;
+    height: 12px;
+}
+
+/* Field Review Reason */
+.field-review-reason {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-top: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.field-review-reason.needs-review {
+    background-color: #FEF9E7;
+    border: 1px solid #F9D949;
+    color: #92400E;
+}
+
+.field-review-reason.rejected {
+    background-color: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    color: #991B1B;
+}
+
+.field-review-reason.modified {
+    background-color: #ECFDF5;
+    border: 1px solid #6EE7B7;
+    color: #065F46;
+}
+
+.field-review-reason-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+}

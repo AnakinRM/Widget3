@@ -1,0 +1,218 @@
+.issues-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.issues-modal {
+    background-color: var(--color-white);
+    border-radius: var(--radius-xl);
+    width: 600px;
+    max-width: 90vw;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.issues-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-lg) var(--spacing-xl);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.issues-modal-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.issues-modal-title-icon {
+    width: 24px;
+    height: 24px;
+    color: #F59E0B;
+}
+
+.issues-modal-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-tertiary);
+    padding: 4px;
+}
+
+.issues-modal-close:hover {
+    color: var(--color-text-primary);
+}
+
+.issues-modal-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--spacing-lg) var(--spacing-xl);
+}
+
+/* Overall Summary */
+.issues-overall-summary {
+    background-color: #FEF3C7;
+    border: 1px solid #FCD34D;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.issues-overall-summary-title {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: #92400E;
+    margin-bottom: var(--spacing-xs);
+}
+
+.issues-overall-summary-text {
+    font-size: var(--font-size-xs);
+    color: #92400E;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.issues-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.issue-item {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+}
+
+.issue-item.needs-review {
+    border-left: 4px solid #F59E0B;
+    background-color: #FFFBEB;
+}
+
+.issue-item.rejected {
+    border-left: 4px solid #DC2626;
+    background-color: #FEF2F2;
+}
+
+.issue-item.modified {
+    border-left: 4px solid #10B981;
+    background-color: #ECFDF5;
+}
+
+.issue-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-xs);
+}
+
+.issue-item-session {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    background-color: var(--color-background-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.issue-item-status {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.issue-item-status.needs-review {
+    background-color: #FEF3C7;
+    color: #D97706;
+}
+
+.issue-item-status.rejected {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.issue-item-status.modified {
+    background-color: #D1FAE5;
+    color: #059669;
+}
+
+.issue-item-field {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.issue-item-reason {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+}
+
+.issues-modal-footer {
+    padding: var(--spacing-lg) var(--spacing-xl);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Pending Counter Button - positioned at bottom-right of modal */
+.pending-counter {
+    position: absolute;
+    /* Calculate position to be at bottom-right of the modal-container */
+    /* Modal is 880px wide, centered. Button at right edge, just below modal bottom */
+    top: calc(50% + 350px + 12px);
+    /* center + half modal height + offset */
+    left: calc(50% + 440px - 180px);
+    /* center + half modal width - button width */
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: 12px 20px;
+    background-color: #F59E0B;
+    color: white;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    transition: all var(--transition-fast);
+}
+
+.pending-counter:hover {
+    background-color: #D97706;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+.pending-counter-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.pending-counter-badge {
+    background-color: white;
+    color: #D97706;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+}

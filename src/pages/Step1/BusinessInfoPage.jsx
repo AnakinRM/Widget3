@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Modal from '../../components/Modal'
 import Button from '../../components/Button'
@@ -6,6 +6,10 @@ import Input from '../../components/Input'
 import Select from '../../components/Select'
 import NoticeBox from '../../components/NoticeBox'
 import Footer from '../../components/Footer'
+import { FieldStatusBadge, FieldReviewReason } from '../../components/FieldStatus'
+import { PendingCounter } from '../../components/IssuesModal'
+import ReviewSummary from '../../components/ReviewSummary'
+import { useReview } from '../../context/ReviewContext'
 import '../shared/StepPage.css'
 import './BusinessInfoPage.css'
 
@@ -28,75 +32,30 @@ const entityTypeOptions = [
 
 const industryOptions = [
     { value: 'A', label: 'Agriculture, forestry and fishing' },
-    { value: 'B', label: 'Mining and quarrying' },
-    { value: 'C', label: 'Manufacturing' },
-    { value: 'D', label: 'Electricity, gas, steam and air conditioning supply' },
-    { value: 'E', label: 'Water supply; sewerage, waste management' },
-    { value: 'F', label: 'Construction' },
-    { value: 'G', label: 'Wholesale and retail trade' },
-    { value: 'H', label: 'Transportation and storage' },
-    { value: 'I', label: 'Accommodation and food service activities' },
     { value: 'J', label: 'Information and communication' },
     { value: 'K', label: 'Financial and insurance activities' },
-    { value: 'L', label: 'Real estate activities' },
-    { value: 'M', label: 'Professional, scientific and technical activities' },
-    { value: 'N', label: 'Administrative and support service activities' },
     { value: 'others', label: 'Others' },
 ]
 
-// Validation rules
-const validateField = (field, value) => {
-    switch (field) {
-        case 'legalName':
-            if (!value) return 'This field is required.'
-            if (value.length > 160) return 'Please enter a name within 160 characters.'
-            return ''
-        case 'tradingName':
-            if (value && value.length > 100) return 'Please enter a name within 100 characters.'
-            return ''
-        case 'registrationNumber':
-            if (!value) return 'This field is required.'
-            if (!/^[a-zA-Z0-9\-_.\/ ()]+$/.test(value)) return 'Please use only letters, numbers, and the symbols -, /, ().'
-            return ''
-        case 'businessAddress':
-            if (!value) return 'This field is required.'
-            if (value.length > 200) return 'Please enter an address within 200 characters.'
-            return ''
-        case 'businessDescription':
-            if (value && value.length > 500) return 'Please enter a description within 500 characters.'
-            return ''
-        case 'email':
-            if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Please enter a valid email address.'
-            return ''
-        case 'website':
-            if (value && !/^https?:\/\//.test(value)) return 'Please enter a valid website URL starting with http:// or https://.'
-            return ''
-        case 'entityTypeOther':
-            if (!value) return 'Please specify the entity type.'
-            if (value.length > 50) return 'Please keep under 50 characters.'
-            return ''
-        case 'industryOther':
-            if (!value) return 'Please specify the industry classification.'
-            if (value.length > 50) return 'Please keep under 50 characters.'
-            return ''
-        default:
-            return ''
-    }
-}
-
 function BusinessInfoPage() {
     const navigate = useNavigate()
-    const [formData, setFormData] = useState({
+    const { getFieldStatus, markAsModified, reviewData, setShowIssuesModal, pendingCount, showErrors } = useReview()
+
+    // Show issues modal when entering Step 1 (after login)
+    useEffect(() => {
+        setShowIssuesModal(true)
+    }, [setShowIssuesModal])
+
+    // Store original values for comparison
+    const originalValues = useRef({
         legalName: 'zkMe Technology Limited',
         tradingName: 'zkMe',
-        registrationNumber: 'HK0Sgk105',
+        registrationNumber: 'zkMe Technology Limited', // This has review issue
         incorporationDate: '2025-09-20',
         jurisdiction: 'china',
         entityType: 'private_limited',
-        entityTypeOther: '',
-        industryClassification: 'J',
-        industryOther: '',
         businessAddress: '218, 8 Mui Fong Street, Sai Ying Pun, HK',
+        industryClassification: 'J',
         businessDescription: 'zkMe is for the decentralized KYC service.',
         phoneCode: '+1',
         phoneNumber: '8479541358',
@@ -104,75 +63,84 @@ function BusinessInfoPage() {
         website: 'https://www.zk.me',
     })
 
+    const [formData, setFormData] = useState({ ...originalValues.current })
     const [errors, setErrors] = useState({})
 
+    // Validation error messages (shown when showErrors is true)
+    const validationErrors = showErrors ? {
+        legalName: 'Please enter a name within 100 characters.',
+        tradingName: 'Please enter a name within 100 characters.',
+        registrationNumber: 'Please use only letters, numbers, and the symbols - / ().',
+        entityType: formData.entityType === 'others' ? 'Please specify your entity type.' : '',
+        businessAddress: 'Please enter an address within 200 characters.',
+        industryClassification: formData.industryClassification === 'others' ? 'Please specify your industry classification.' : '',
+        businessDescription: 'Please enter a company description within 500 characters.',
+        phoneNumber: 'Please enter a valid phone number.',
+        email: 'Please enter a valid email address.',
+        website: 'Please enter a valid website URL starting with http:// or https://.',
+    } : {}
+
     const handleChange = (field) => (e) => {
-        setFormData({ ...formData, [field]: e.target.value })
-        // Clear error on change
-        if (errors[field]) {
-            setErrors({ ...errors, [field]: '' })
+        const newValue = e.target.value
+        setFormData({ ...formData, [field]: newValue })
+
+        // Mark as modified if changed from original
+        if (originalValues.current[field] !== newValue) {
+            markAsModified(`step1.${field}`, originalValues.current[field], newValue)
+        }
+
+        // Validate businessAddress - max 20 characters for demo
+        if (field === 'businessAddress') {
+            if (newValue.length > 20) {
+                setErrors({ ...errors, businessAddress: 'Please enter an address within 200 characters' })
+            } else {
+                setErrors({ ...errors, businessAddress: '' })
+            }
+        } else {
+            // Clear error on change
+            if (errors[field]) {
+                setErrors({ ...errors, [field]: '' })
+            }
         }
     }
 
-    const handleBlur = (field) => () => {
-        const error = validateField(field, formData[field])
-        setErrors({ ...errors, [field]: error })
+    const handleBack = () => {
+        navigate('/')
     }
 
     const handleContinue = () => {
-        // Validate all required fields
-        const newErrors = {}
-        const requiredFields = ['legalName', 'registrationNumber', 'businessAddress']
-
-        requiredFields.forEach(field => {
-            const error = validateField(field, formData[field])
-            if (error) newErrors[field] = error
-        })
-
-        // Validate Others fields if selected
-        if (formData.entityType === 'others') {
-            const error = validateField('entityTypeOther', formData.entityTypeOther)
-            if (error) newErrors.entityTypeOther = error
-        }
-        if (formData.industryClassification === 'others') {
-            const error = validateField('industryOther', formData.industryOther)
-            if (error) newErrors.industryOther = error
-        }
-
-        // Optional field validations
-        ;['tradingName', 'businessDescription', 'email', 'website'].forEach(field => {
-            const error = validateField(field, formData[field])
-            if (error) newErrors[field] = error
-        })
-
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors)
-            return
-        }
-
         navigate('/step2')
     }
 
+    // Get review status for fields
+    const legalNameStatus = getFieldStatus('step1.legalName')
+    const registrationNumberStatus = getFieldStatus('step1.registrationNumber')
+    const businessAddressStatus = getFieldStatus('step1.businessAddress')
+
     return (
-        <Modal size="large" showClose={true} onClose={() => { }}>
+        <Modal size="large" showClose={true} showBack={true} onBack={handleBack} onClose={() => { }}>
             <div className="step-page business-info-page">
                 <div className="step-header">
-                    <h1 className="step-title">Session 1 - Enter Your Business Information</h1>
+                    <h1 className="step-title">Session 1 - Provide Your Business Details</h1>
                 </div>
 
                 <div className="step-content">
                     <NoticeBox title="Notice">
-                        We collect your business's core registration information to verify the legal entity, its jurisdiction of incorporation, and
-                        the public trading identity as part of KYB. Data is used solely for due diligence and ongoing compliance monitoring.
-                        No personal data or raw documents are shared with third parties.
+                        Initial KYB review completed. Company registration details, ownership info, and submitted documents were
+                        checked for completeness and general validity. Some fields require attention – please review the flagged items and
+                        resubmit to continue the verification process.
                     </NoticeBox>
 
                     <div className="step-section">
                         <h2 className="section-title">Company Registration Details</h2>
 
+                        {/* Review Summary for Company Registration */}
+                        <ReviewSummary summary={reviewData.step1.companyRegistration.reviewSummary} />
+
                         <div className="numbered-field">
                             <div className="numbered-label">
                                 1. Registered Legal Name <span className="required">*</span>
+                                {legalNameStatus && <FieldStatusBadge status={legalNameStatus.status} />}
                             </div>
                             <p className="field-description">
                                 Official company name as listed on your business certificate or registry. Must match the documents exactly.
@@ -181,9 +149,11 @@ function BusinessInfoPage() {
                                 placeholder="Please enter the full legal business name"
                                 value={formData.legalName}
                                 onChange={handleChange('legalName')}
-                                onBlur={handleBlur('legalName')}
-                                error={errors.legalName}
+                                error={validationErrors.legalName || errors.legalName}
                             />
+                            {legalNameStatus && (
+                                <FieldReviewReason status={legalNameStatus.status} reason={legalNameStatus.reason} />
+                            )}
                         </div>
 
                         <div className="numbered-field">
@@ -197,14 +167,14 @@ function BusinessInfoPage() {
                                 placeholder="Please enter the trading or brand name"
                                 value={formData.tradingName}
                                 onChange={handleChange('tradingName')}
-                                onBlur={handleBlur('tradingName')}
-                                error={errors.tradingName}
+                                error={validationErrors.tradingName}
                             />
                         </div>
 
                         <div className="numbered-field">
                             <div className="numbered-label">
                                 3. Company Registration Number <span className="required">*</span>
+                                {registrationNumberStatus && <FieldStatusBadge status={registrationNumberStatus.status} />}
                             </div>
                             <p className="field-description">
                                 Unique registration number issued by the local corporate registry.
@@ -213,9 +183,11 @@ function BusinessInfoPage() {
                                 placeholder="Please enter the official registration number"
                                 value={formData.registrationNumber}
                                 onChange={handleChange('registrationNumber')}
-                                onBlur={handleBlur('registrationNumber')}
-                                error={errors.registrationNumber}
+                                error={validationErrors.registrationNumber || errors.registrationNumber}
                             />
+                            {registrationNumberStatus && (
+                                <FieldReviewReason status={registrationNumberStatus.status} reason={registrationNumberStatus.reason} />
+                            )}
                         </div>
 
                         <div className="numbered-field">
@@ -227,7 +199,6 @@ function BusinessInfoPage() {
                             </p>
                             <Input
                                 type="date"
-                                placeholder="Please select the incorporation date"
                                 value={formData.incorporationDate}
                                 onChange={handleChange('incorporationDate')}
                             />
@@ -258,38 +229,34 @@ function BusinessInfoPage() {
                                 options={entityTypeOptions}
                                 value={formData.entityType}
                                 onChange={handleChange('entityType')}
+                                error={validationErrors.entityType}
                             />
-                            {formData.entityType === 'others' && (
-                                <div className="others-input">
-                                    <Input
-                                        placeholder="Please specify the entity type"
-                                        value={formData.entityTypeOther}
-                                        onChange={handleChange('entityTypeOther')}
-                                        onBlur={handleBlur('entityTypeOther')}
-                                        error={errors.entityTypeOther}
-                                    />
-                                </div>
-                            )}
                         </div>
                     </div>
 
                     <div className="step-section">
                         <h2 className="section-title">Business Profile</h2>
 
+                        {/* Review Summary for Business Profile */}
+                        <ReviewSummary summary={reviewData.step1.businessProfile.reviewSummary} />
+
                         <div className="numbered-field">
                             <div className="numbered-label">
                                 7. Registered Business Address <span className="required">*</span>
+                                {businessAddressStatus && <FieldStatusBadge status={businessAddressStatus.status} />}
                             </div>
                             <p className="field-description">
-                                Official registered address as listed in your company's registration document. Include the full postal address.
+                                Official registered address. Include street, city, state/province, and postal code.
                             </p>
                             <Input
                                 placeholder="Please enter the registered office address"
                                 value={formData.businessAddress}
                                 onChange={handleChange('businessAddress')}
-                                onBlur={handleBlur('businessAddress')}
-                                error={errors.businessAddress}
+                                error={validationErrors.businessAddress || errors.businessAddress}
                             />
+                            {businessAddressStatus && (
+                                <FieldReviewReason status={businessAddressStatus.status} reason={businessAddressStatus.reason} />
+                            )}
                         </div>
 
                         <div className="numbered-field">
@@ -303,18 +270,8 @@ function BusinessInfoPage() {
                                 options={industryOptions}
                                 value={formData.industryClassification}
                                 onChange={handleChange('industryClassification')}
+                                error={validationErrors.industryClassification}
                             />
-                            {formData.industryClassification === 'others' && (
-                                <div className="others-input">
-                                    <Input
-                                        placeholder="Please specify the industry classification"
-                                        value={formData.industryOther}
-                                        onChange={handleChange('industryOther')}
-                                        onBlur={handleBlur('industryOther')}
-                                        error={errors.industryOther}
-                                    />
-                                </div>
-                            )}
                         </div>
 
                         <div className="numbered-field">
@@ -330,50 +287,48 @@ function BusinessInfoPage() {
                                 placeholder="Please enter a description within 500 characters"
                                 value={formData.businessDescription}
                                 onChange={handleChange('businessDescription')}
-                                onBlur={handleBlur('businessDescription')}
-                                error={errors.businessDescription}
+                                error={validationErrors.businessDescription}
                             />
                         </div>
-                    </div>
 
-                    <div className="step-section">
-                        <h2 className="section-title">10. Contact Information</h2>
+                        <div className="numbered-field">
+                            <div className="numbered-label">10. Contact Information</div>
 
-                        <div className="contact-grid">
-                            <span className="contact-label">Phone Number</span>
-                            <div className="phone-input-group">
+                            <div className="contact-grid">
+                                <span className="contact-label">Contact Phone Number</span>
+                                <div className="phone-input-group">
+                                    <Input
+                                        className="phone-country-code"
+                                        placeholder="+1"
+                                        value={formData.phoneCode}
+                                        onChange={handleChange('phoneCode')}
+                                    />
+                                    <Input
+                                        className="phone-number"
+                                        placeholder="8478541689"
+                                        value={formData.phoneNumber}
+                                        onChange={handleChange('phoneNumber')}
+                                        error={validationErrors.phoneNumber}
+                                    />
+                                </div>
+
+                                <span className="contact-label">Contact Email Address</span>
                                 <Input
-                                    className="phone-country-code"
-                                    placeholder="+1"
-                                    value={formData.phoneCode}
-                                    onChange={handleChange('phoneCode')}
+                                    type="email"
+                                    placeholder="contact@zk.me"
+                                    value={formData.email}
+                                    onChange={handleChange('email')}
+                                    error={validationErrors.email}
                                 />
+
+                                <span className="contact-label">Company Website (URL)</span>
                                 <Input
-                                    className="phone-number"
-                                    placeholder="Please enter a valid contact phone number"
-                                    value={formData.phoneNumber}
-                                    onChange={handleChange('phoneNumber')}
+                                    placeholder="https://www.zk.me"
+                                    value={formData.website}
+                                    onChange={handleChange('website')}
+                                    error={validationErrors.website}
                                 />
                             </div>
-
-                            <span className="contact-label">Email Address</span>
-                            <Input
-                                type="email"
-                                placeholder="Please enter a business email address"
-                                value={formData.email}
-                                onChange={handleChange('email')}
-                                onBlur={handleBlur('email')}
-                                error={errors.email}
-                            />
-
-                            <span className="contact-label">Official Website</span>
-                            <Input
-                                placeholder="https://www.example.com"
-                                value={formData.website}
-                                onChange={handleChange('website')}
-                                onBlur={handleBlur('website')}
-                                error={errors.website}
-                            />
                         </div>
                     </div>
                 </div>

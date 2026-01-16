@@ -1,11 +1,13 @@
 .step-page {
     max-height: 80vh;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* Container doesn't scroll, content does */
 }
 
 .step-header {
-    position: sticky;
-    top: 0;
+    flex-shrink: 0;
     background-color: var(--color-white);
     padding: var(--spacing-lg) var(--spacing-xl);
     border-bottom: 1px solid var(--color-border);
@@ -20,6 +22,8 @@
 }
 
 .step-content {
+    flex: 1;
+    overflow-y: auto;
     padding: var(--spacing-xl);
 }
 
@@ -114,8 +118,7 @@
 
 /* Step Footer */
 .step-footer {
-    position: sticky;
-    bottom: 0;
+    flex-shrink: 0;
     background-color: var(--color-white);
     padding: var(--spacing-lg) var(--spacing-xl);
     border-top: 1px solid var(--color-border);

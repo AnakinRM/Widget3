@@ -1,0 +1,90 @@
+.verification-page {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-xl);
+}
+
+.verification-title {
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.verification-icon {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto var(--spacing-2xl);
+}
+
+.verification-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.verification-message {
+    margin-bottom: var(--spacing-xl);
+}
+
+.verification-message-title {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-md);
+}
+
+.verification-message-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.verification-message-text a {
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+/* Status Badge */
+.verification-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+}
+
+.verification-status-badge .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+/* Passed Status */
+.verification-status-badge.passed {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+}
+
+.verification-status-badge.passed .status-dot {
+    background: #10B981;
+}
+
+/* Failed Status */
+.verification-status-badge.failed {
+    background: rgba(239, 68, 68, 0.1);
+    color: #DC2626;
+}
+
+.verification-status-badge.failed .status-dot {
+    background: #EF4444;
+}
+
+/* Icon color variations */
+.verification-passed .verification-title {
+    color: #059669;
+}
+
+.verification-failed .verification-title {
+    color: #DC2626;
+}

@@ -1,9 +1,23 @@
+.verification-page {
+    /* Reset padding for the page container to fix hidden back button/header issues */
+    padding: 0 !important;
+}
+
+.verification-page .step-content {
+    /* Ensure content has padding but page wrapper does not */
+    padding: var(--spacing-xl);
+}
+
 .verification-page .notice-box {
     margin-bottom: var(--spacing-xl);
+    text-align: left;
+    /* Ensure notice box text is left-aligned */
 }
 
 .how-it-works {
     margin-bottom: var(--spacing-xl);
+    text-align: left;
+    /* Ensure title is left-aligned */
 }
 
 .how-it-works-title {
@@ -11,12 +25,14 @@
     font-weight: 600;
     color: var(--color-text-primary);
     margin-bottom: var(--spacing-md);
+    text-align: left;
 }
 
 .how-it-works-list {
     list-style: none;
     padding: 0;
     margin: 0;
+    text-align: left;
 }
 
 .how-it-works-list li {
@@ -25,6 +41,7 @@
     margin-bottom: var(--spacing-sm);
     padding-left: var(--spacing-lg);
     position: relative;
+    text-align: left;
 }
 
 .how-it-works-list li::before {
@@ -36,6 +53,7 @@
 
 .why-required {
     margin-bottom: var(--spacing-xl);
+    text-align: left;
 }
 
 .why-required-title {
@@ -43,18 +61,22 @@
     font-weight: 600;
     color: var(--color-text-primary);
     margin-bottom: var(--spacing-sm);
+    text-align: left;
 }
 
 .why-required-text {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     line-height: 1.6;
+    text-align: left;
 }
 
 .why-required-text a {
     color: var(--color-primary);
     font-weight: 500;
 }
+
+/* Reverting to default StepPage footer style */
 
 /* Controller Cards Grid */
 .controllers-grid {
@@ -162,4 +184,64 @@
     text-align: center;
     margin-top: var(--spacing-sm);
     margin-bottom: var(--spacing-md);
+}
+
+/* Controller with Issues */
+.controller-card.has-issues {
+    border-color: #FCD34D;
+}
+
+.controller-review-issues {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.controller-issue {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-xs);
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+}
+
+.controller-issue.kyc {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.controller-issue.poa {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+/* Rejected issue styling */
+.controller-issue.rejected {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+/* Controller card with rejected issues */
+.controller-card.has-rejected {
+    border-color: #FCA5A5;
+}
+
+.controller-issue .issue-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Modified issue styling (after verification completed) */
+.controller-issue.modified {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.controller-issue.modified .issue-icon {
+    color: #10B981;
 }

@@ -1,0 +1,36 @@
+/* Debug Control Button - subtle, semi-transparent, left side above Login */
+.debug-control {
+    position: fixed;
+    bottom: 140px;
+    left: 24px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background-color: rgba(100, 116, 139, 0.6);
+    color: white;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: all var(--transition-fast);
+    opacity: 0.7;
+}
+
+.debug-control:hover {
+    opacity: 1;
+    background-color: rgba(100, 116, 139, 0.9);
+}
+
+.debug-control.active {
+    background-color: rgba(239, 68, 68, 0.8);
+    opacity: 1;
+}
+
+.debug-control-icon {
+    width: 14px;
+    height: 14px;
+}

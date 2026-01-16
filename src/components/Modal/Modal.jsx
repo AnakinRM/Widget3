@@ -1,3 +1,6 @@
+import { useReview } from '../../context/ReviewContext'
+import { PendingCounter } from '../IssuesModal'
+import '../IssuesModal/IssuesModal.css'
 import './Modal.css'
 
 function Modal({
@@ -9,6 +12,8 @@ function Modal({
     onBack,
     className = ''
 }) {
+    const { pendingCount, setShowIssuesModal } = useReview()
+
     const containerClasses = [
         'modal-container',
         size !== 'default' && size,
@@ -35,6 +40,11 @@ function Modal({
                 )}
                 {children}
             </div>
+            {/* Pending Changes button positioned relative to modal-container */}
+            <PendingCounter
+                count={pendingCount}
+                onClick={() => setShowIssuesModal(true)}
+            />
         </div>
     )
 }

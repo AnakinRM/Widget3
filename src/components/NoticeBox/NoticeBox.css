@@ -30,11 +30,23 @@
     flex: 1;
 }
 
+.notice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--spacing-xs);
+}
+
 .notice-title {
     font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-primary);
-    margin-bottom: var(--spacing-xs);
+    line-height: 24px;
+    /* match icon height/button height approximately */
+}
+
+.notice-action {
+    margin-left: var(--spacing-md);
 }
 
 .notice-box.warning .notice-title {

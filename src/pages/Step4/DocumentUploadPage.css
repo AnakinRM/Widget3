@@ -43,11 +43,17 @@
     margin-bottom: var(--spacing-md);
 }
 
+.document-title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
+}
+
 .document-title {
     font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-primary);
-    margin-bottom: var(--spacing-xs);
 }
 
 .document-title .required {
@@ -58,6 +64,11 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-tertiary);
     line-height: 1.5;
+}
+
+/* Document with issue */
+.document-section.has-issue {
+    border-color: #FCD34D;
 }
 
 /* Highlight Box (for special documents) */
@@ -88,6 +99,19 @@
 .upload-area:hover {
     border-color: var(--color-primary);
     background-color: var(--color-primary-light);
+}
+
+/* Upload Area Error State */
+.upload-area.error {
+    border-color: var(--color-error);
+    background-color: #FEF2F2;
+}
+
+.upload-error {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-error);
+    margin-top: var(--spacing-sm);
 }
 
 .upload-area-icon {

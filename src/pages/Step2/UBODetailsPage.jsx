@@ -6,6 +6,10 @@ import Input from '../../components/Input'
 import Select from '../../components/Select'
 import NoticeBox from '../../components/NoticeBox'
 import Footer from '../../components/Footer'
+import ReviewSummary from '../../components/ReviewSummary'
+import { FieldStatusBadge, FieldReviewReason } from '../../components/FieldStatus'
+import { PendingCounter } from '../../components/IssuesModal'
+import { useReview } from '../../context/ReviewContext'
 import '../shared/StepPage.css'
 import './UBODetailsPage.css'
 
@@ -26,7 +30,16 @@ const positionOptions = [
     { value: 'others', label: 'Others' },
 ]
 
-function IndividualCard({ individual, index, onUpdate, onDelete, showDelete = true, showOwnership = true }) {
+function IndividualCard({ individual, index, onUpdate, onDelete, showDelete = true, showOwnership = true, reviewStatus = {}, showErrors = false }) {
+    // Validation error messages (shown when showErrors is true)
+    const validationErrors = showErrors ? {
+        firstName: 'Please keep under 50 characters.',
+        lastName: 'Please keep under 50 characters.',
+        middleName: 'Please keep under 50 characters.',
+        dateOfBirth: 'The individual must be 18 or older.',
+        citizenship: 'Please select a nationality.',
+        directOwnership: 'Direct and indirect ownership must add up to at least 10%.',
+    } : {}
     return (
         <div className="individual-card">
             <div className="individual-header">
@@ -42,25 +55,35 @@ function IndividualCard({ individual, index, onUpdate, onDelete, showDelete = tr
             </div>
 
             <div className="name-fields-row">
-                <Input
-                    label="First Name"
-                    required
-                    placeholder="First Name"
-                    value={individual.firstName}
-                    onChange={(e) => onUpdate('firstName', e.target.value)}
-                />
+                <div className="field-with-status">
+                    <div className="field-label-row">
+                        <span>First Name <span className="required">*</span></span>
+                        {reviewStatus.firstName && <FieldStatusBadge status={reviewStatus.firstName.status} />}
+                    </div>
+                    <Input
+                        placeholder="First Name"
+                        value={individual.firstName}
+                        onChange={(e) => onUpdate('firstName', e.target.value)}
+                        error={validationErrors.firstName}
+                    />
+                    {reviewStatus.firstName && (
+                        <FieldReviewReason status={reviewStatus.firstName.status} reason={reviewStatus.firstName.reason} />
+                    )}
+                </div>
                 <Input
                     label="Last Name"
                     required
                     placeholder="Last Name"
                     value={individual.lastName}
                     onChange={(e) => onUpdate('lastName', e.target.value)}
+                    error={validationErrors.lastName}
                 />
                 <Input
                     label="Middle Name"
                     placeholder="Middle Name"
                     value={individual.middleName}
                     onChange={(e) => onUpdate('middleName', e.target.value)}
+                    error={validationErrors.middleName}
                 />
             </div>
 
@@ -72,14 +95,22 @@ function IndividualCard({ individual, index, onUpdate, onDelete, showDelete = tr
                     placeholder="Select Date"
                     value={individual.dateOfBirth}
                     onChange={(e) => onUpdate('dateOfBirth', e.target.value)}
+                    error={validationErrors.dateOfBirth}
                 />
-                <Select
-                    label="Citizenship"
-                    required
-                    options={citizenshipOptions}
-                    value={individual.citizenship}
-                    onChange={(e) => onUpdate('citizenship', e.target.value)}
-                />
+                <div className="field-with-status">
+                    <div className="field-label-row">
+                        <span>Citizenship <span className="required">*</span></span>
+                        {reviewStatus.citizenship && <FieldStatusBadge status={reviewStatus.citizenship.status} />}
+                    </div>
+                    <Select
+                        options={citizenshipOptions}
+                        value={individual.citizenship}
+                        onChange={(e) => onUpdate('citizenship', e.target.value)}
+                    />
+                    {reviewStatus.citizenship && (
+                        <FieldReviewReason status={reviewStatus.citizenship.status} reason={reviewStatus.citizenship.reason} />
+                    )}
+                </div>
             </div>
 
             <div className="two-column-row">
@@ -118,7 +149,10 @@ function IndividualCard({ individual, index, onUpdate, onDelete, showDelete = tr
 
                     {/* Direct Ownership */}
                     <div className="ownership-section">
-                        <div className="ownership-section-title">Direct Ownership</div>
+                        <div className="ownership-section-title-row">
+                            <span className="ownership-section-title">Direct Ownership</span>
+                            {reviewStatus.directOwnership && <FieldStatusBadge status={reviewStatus.directOwnership.status} />}
+                        </div>
                         <div className="ownership-input-row">
                             <input
                                 type="text"
@@ -129,6 +163,9 @@ function IndividualCard({ individual, index, onUpdate, onDelete, showDelete = tr
                             />
                             <span className="ownership-percent-suffix">%</span>
                         </div>
+                        {reviewStatus.directOwnership && (
+                            <FieldReviewReason status={reviewStatus.directOwnership.status} reason={reviewStatus.directOwnership.reason} />
+                        )}
                     </div>
 
                     {/* Indirect Ownership */}
@@ -197,6 +234,7 @@ function IndividualCard({ individual, index, onUpdate, onDelete, showDelete = tr
 
 function UBODetailsPage() {
     const navigate = useNavigate()
+    const { reviewData, markAsModified, markUboDeleted, getUboFieldStatus, showErrors } = useReview()
     const [individuals, setIndividuals] = useState([
         {
             firstName: '',
@@ -237,10 +275,16 @@ function UBODetailsPage() {
         const updated = [...individuals]
         updated[index][field] = value
         setIndividuals(updated)
+        // Mark field as modified for review tracking
+        if (['firstName', 'citizenship', 'directOwnership'].includes(field)) {
+            markAsModified(`step2.ubo.${index}.${field}`)
+        }
     }
 
     const deleteIndividual = (index) => {
         setIndividuals(individuals.filter((_, i) => i !== index))
+        // Mark UBO as deleted to remove from issues
+        markUboDeleted(index)
     }
 
     const addSeniorManagement = () => {
@@ -274,21 +318,35 @@ function UBODetailsPage() {
 
                     <div className="step-section">
                         <h2 className="section-title">1. Company Ownership Structure*</h2>
+
+                        {/* Review Summary for UBO */}
+                        <ReviewSummary summary={reviewData.step2.uboReviewSummary} />
+
                         <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '16px' }}>
                             Add each individual's direct and indirect holdings, including through intermediary entities, to determine UBO status
                             under the 10% ownership threshold.
                         </p>
 
-                        {individuals.map((individual, index) => (
-                            <IndividualCard
-                                key={index}
-                                individual={individual}
-                                index={index}
-                                onUpdate={(field, value) => updateIndividual(index, field, value)}
-                                onDelete={() => deleteIndividual(index)}
-                                showDelete={individuals.length > 1}
-                            />
-                        ))}
+                        {individuals.map((individual, index) => {
+                            // Build dynamic review status that reflects modifications
+                            const dynamicReviewStatus = {
+                                firstName: getUboFieldStatus(index, 'firstName'),
+                                citizenship: getUboFieldStatus(index, 'citizenship'),
+                                directOwnership: getUboFieldStatus(index, 'directOwnership'),
+                            }
+                            return (
+                                <IndividualCard
+                                    key={index}
+                                    individual={individual}
+                                    index={index}
+                                    onUpdate={(field, value) => updateIndividual(index, field, value)}
+                                    onDelete={() => deleteIndividual(index)}
+                                    showDelete={individuals.length > 1}
+                                    reviewStatus={dynamicReviewStatus}
+                                    showErrors={showErrors}
+                                />
+                            )
+                        })}
 
                         <button className="add-button" onClick={addIndividual}>
                             Add Individual
@@ -299,6 +357,10 @@ function UBODetailsPage() {
 
                     <div className="step-section">
                         <h2 className="section-title">2. Senior Management Official</h2>
+
+                        {/* Review Summary for SMO */}
+                        <ReviewSummary summary={reviewData.step2.smoReviewSummary} />
+
                         <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '16px' }}>
                             Add key executives (e.g., CEO, COO, CFO) when no individual holds at least 10% ultimate ownership.
                             Include individuals with day-to-day management control or signing authority.
@@ -318,6 +380,7 @@ function UBODetailsPage() {
                                 onDelete={() => {
                                     setSeniorManagement(seniorManagement.filter((_, i) => i !== index))
                                 }}
+                                showErrors={showErrors}
                             />
                         ))}
 

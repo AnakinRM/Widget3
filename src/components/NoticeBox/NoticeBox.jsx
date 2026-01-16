@@ -4,6 +4,7 @@ function NoticeBox({
     title = 'Notice',
     children,
     variant = 'info',
+    action,
     className = ''
 }) {
     const classes = [
@@ -46,7 +47,10 @@ function NoticeBox({
                 {getIcon()}
             </div>
             <div className="notice-content">
-                <div className="notice-title">{title}</div>
+                <div className="notice-header">
+                    <div className="notice-title">{title}</div>
+                    {action && <div className="notice-action">{action}</div>}
+                </div>
                 <div className="notice-text">{children}</div>
             </div>
         </div>

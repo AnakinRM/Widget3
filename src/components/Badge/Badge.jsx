@@ -6,6 +6,8 @@ function Badge({ status = 'not-started', children }) {
         'in-progress': 'In Progress',
         'submitted': 'Submitted',
         'action-required': 'Action Required',
+        'resubmission-required': 'Resubmission Required',
+        'rejected-replacement': 'Rejected (Replacement Required)',
         'completed': 'Completed',
         'verified': 'Verified'
     }
