@@ -2,6 +2,9 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ReviewProvider } from './context/ReviewContext'
 import DevNavigator from './components/DevNavigator/DevNavigator'
 
+// Intro Page
+import IntroPage from './pages/Intro/IntroPage'
+
 // Login Pages
 import WelcomePage from './pages/Login/WelcomePage'
 import EmailLoginPage from './pages/Login/EmailLoginPage'
@@ -24,8 +27,11 @@ function App() {
         <BrowserRouter>
             <ReviewProvider>
                 <Routes>
+                    {/* Intro Page for Designers */}
+                    <Route path="/" element={<IntroPage />} />
+
                     {/* Login Flow */}
-                    <Route path="/" element={<WelcomePage />} />
+                    <Route path="/welcome" element={<WelcomePage />} />
                     <Route path="/login" element={<EmailLoginPage />} />
                     <Route path="/verify-email" element={<EmailVerifyPage />} />
                     <Route path="/account-linked" element={<AccountLinkedPage />} />
